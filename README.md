@@ -12,7 +12,7 @@
 
 用 Python 3.11 或更高版本安装依赖，在本地 `.env` 中配置 YouTube 和 Gemini 的环境变量，再预览一张卡片。预览模式不发送 Telegram 消息。
 
-```bash
+bash
 python -m pip install -r requirements.txt
 python digest.py --preview --days 2 --limit 1
-```
+
