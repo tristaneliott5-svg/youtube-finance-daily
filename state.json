@@ -1,0 +1,25 @@
+{
+  "videos": {
+    "tv6kdVPMDMY": {
+      "id": "tv6kdVPMDMY",
+      "title": "NBC Nightly News Full Episode - Nov. 21",
+      "channel": "NBC News",
+      "published": "2026-11-22T03:01:50Z",
+      "seconds": 1202.0,
+      "cover": "https://i.ytimg.com/vi/tv6kdVPMDMY/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=tv6kdVPMDMY",
+      "summary": {
+        "main": "本期《NBC Nightly News》重点报道美国感恩节前极端天气引发佛州严重洪涝及航空出行考验，同时关注墨西哥毒枭落网、FBI数据库疑遭黑客入侵、法国抗议及百余万辆汽车召回等要闻。",
+        "points": [
+          "佛州部分地区强降雨超2英尺致多户受困；旧金山周三降雨近3英寸，加州交通局部署防洪屏障并预警新一轮恶劣天气。",
+          "TSA预计未来数日安检逾1750万人次；AAA预计本周出行超8100万人次且略低于去年，受访专家预测天气延误风险大于技术故障。",
+          "墨军方突袭抓获FBI十大通缉毒枭Meza Flores，墨官方称交火致4名军人及7名袭击者死亡；FBI国家犯罪信息中心疑遭黑客入侵。",
+          "因Takata气囊存破裂风险，Honda与Toyota召回超100万辆汽车，尚无受伤报告；法国巴黎再爆抗议，警方动用催泪瓦斯清场。",
+          "CDC 2022年数据显示近20%辅助生殖使用者做基因检测以筛查致癌基因；凯特王妃将在月底首播的纪录片《Heal》中谈抗癌历程。"
+        ],
+        "source": "Gemini 视频分析"
+      },
+      "message_id": 6
+    }
+  }
+}

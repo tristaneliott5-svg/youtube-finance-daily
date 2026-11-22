@@ -1,0 +1,5 @@
+google-genai
+requests>=2.32,<3
+python-dotenv>=1,<2
+isodate>=0.7,<1
+youtube-transcript-api>=1.2,<2
