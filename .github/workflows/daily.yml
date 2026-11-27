@@ -36,11 +36,23 @@ jobs:
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-4-hydrogen' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           YOUTUBE_CHANNELS: "@NBCNews,@YahooFinance,@CNBCtelevision"
-        run: python digest.py --days 2
+        run: |
+          missing=0
+          for name in YOUTUBE_API_KEY GEMINI_API_KEY GEMINI_MODEL TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID; do
+            value="${!name}"
+            if [[ -z "${value//[[:space:]]/}" || "$value" == 填写* ]]; then
+              echo "::error::Missing or placeholder configuration: $name"
+              missing=1
+            fi
+          done
+          if (( missing )); then
+            exit 1
+          fi
+          python -u digest.py --days 2
 
       - name: Save progress and webpage
         if: ${{ always() && !cancelled() }}
