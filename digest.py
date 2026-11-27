@@ -11,6 +11,7 @@ import isodate
 import requests
 from dotenv import load_dotenv
 from google import genai
+from google.genai import errors as genai_errors, types
 from youtube_transcript_api import YouTubeTranscriptApi
 from youtube_transcript_api._errors import YouTubeTranscriptApiException
 
@@ -24,7 +25,7 @@ STATE_FILE = ROOT / "state.json"
 WEB_DIR = ROOT / "site"
 HK = ZoneInfo("Asia/Hong_Kong")
 
-DEFAULT_CHANNELS = "@NBCNews,@YahooFinance,@CNBCtelevision"
+DEFAULT_CHANNELS = "@investorsbusinessdaily,@YahooFinance,@CNBCtelevision"
 YOUTUBE_API = "https://www.googleapis.com/youtube/v3"
 
 PROMPT = """
@@ -155,6 +156,7 @@ def recent_videos(handle, cutoff):
                     "id": item["id"],
                     "title": snippet["title"],
                     "channel": snippet["channelTitle"],
+                    "channel_handle": handle,
                     "published": snippet["publishedAt"],
                     "seconds": duration,
                     "cover": cover,
@@ -211,14 +213,22 @@ def read_transcript(video):
 # ---------- 4. 使用 Gemini 生成结构化中文摘要 ----------
 
 def ask_gemini(client, content):
-    response = client.interactions.create(
-        model=setting("GEMINI_MODEL"),
-        input=[
-            {"type": "text", "text": PROMPT},
-            content,
-        ],
+    material = (
+        types.Part.from_uri(file_uri=content["uri"], mime_type="video/mp4")
+        if content["type"] == "video" else content["text"]
     )
-    raw = (response.output_text or "").strip()
+    model = setting("GEMINI_MODEL")
+    request = dict(contents=[PROMPT, material],
+                   config=types.GenerateContentConfig(response_mime_type="application/json"))
+    try:
+        response = client.models.generate_content(model=model, **request)
+    except genai_errors.ServerError:
+        fallback = "gemini-3.1-flash-lite"
+        if model == fallback:
+            raise
+        print(f"  {model} 服务暂时出错，使用 {fallback} 重试。", flush=True)
+        response = client.models.generate_content(model=fallback, **request)
+    raw = (response.text or "").strip()
 
     # 兼容模型偶尔在 JSON 外包一层 Markdown 代码围栏。
     if raw.startswith("```") and raw.endswith("```"):
@@ -363,8 +373,14 @@ def send_card(video):
     for attempt in range(2):
         try:
             response = requests.post(url, json=payload, timeout=45)
-        except requests.RequestException:
-            raise RuntimeError("Telegram 连接中断，送达情况待核对") from None
+        except requests.ConnectTimeout:
+            if attempt == 0:
+                continue
+            raise RuntimeError("连接 Telegram 超时，请检查网络或代理后重试") from None
+        except requests.RequestException as exc:
+            raise RuntimeError(
+                f"Telegram 请求中断（{type(exc).__name__}），请在聊天中核对是否收到卡片"
+            ) from None
 
         data = response.json()
         if data.get("ok"):
@@ -379,6 +395,17 @@ def send_card(video):
 
 
 # ---------- 7. 主程序 ----------
+
+def is_tracked(video, tracked):
+    # 旧版缓存只保存了频道名称。
+    legacy_handles = {
+        "NBC News": "@NBCNews",
+        "Yahoo Finance": "@YahooFinance",
+        "CNBC Television": "@CNBCtelevision",
+    }
+    handle = video.get("channel_handle") or legacy_handles.get(video["channel"])
+    return handle is None or handle.casefold() in tracked
+
 
 def main():
     parser = argparse.ArgumentParser(description="生成三个新闻频道的视频日报")
@@ -401,6 +428,7 @@ def main():
     videos = state["videos"]
     cutoff = datetime.now(timezone.utc) - timedelta(days=args.days)
     channels = os.getenv("YOUTUBE_CHANNELS") or DEFAULT_CHANNELS
+    tracked = {handle.strip().casefold() for handle in channels.split(",")}
     errors = []
 
     # 先保存发现的视频。即使当日额度用完，已发现的视频也可下次继续处理。
@@ -421,7 +449,7 @@ def main():
 
     pending = [
         video for video in videos.values()
-        if not video.get("message_id")
+        if not video.get("message_id") and is_tracked(video, tracked)
     ]
     pending.sort(key=lambda video: video["published"], reverse=True)
     if args.limit:

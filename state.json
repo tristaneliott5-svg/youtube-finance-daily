@@ -20,6 +20,49 @@
         "source": "Gemini 视频分析"
       },
       "message_id": 6
+    },
+    "sXoZOYKrqo4": {
+      "id": "sXoZOYKrqo4",
+      "title": "FCC Chairman Brendan Carr: Judge got facts and law wrong in ABC license review case",
+      "channel": "CNBC Television",
+      "channel_handle": "@CNBCtelevision",
+      "published": "2026-11-27T16:02:58Z",
+      "seconds": 309.0,
+      "cover": "https://i.ytimg.com/vi/sXoZOYKrqo4/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=sXoZOYKrqo4",
+      "summary": {
+        "main": "美国联邦通信委员会（FCC）近日批准 SpaceX 在轨道部署卫星，旨在打造轨道数据中心。与此同时，法院暂时叫停了 FCC 对迪士尼旗下 ABC 广播电台的牌照提前续期审查程序。",
+        "points": [
+          "FCC 已批准 SpaceX 部署卫星的频谱及相关轨道碎片减缓计划，助力 SpaceX 提升太空部署能力。",
+          "FCC 主席 Brendan Carr 表示，包括亚马逊及多家太空企业在内的创新者将在该市场中展开竞争。",
+          "针对迪士尼状告 FCC 一案，法官发布了初步禁令，禁止 FCC 继续对其 ABC 广播电台的牌照进行审查。",
+          "Brendan Carr 认为法院在事实与法律应用上存在错误，并主张对此类 FCC 决定的挑战应先经过上诉法院，而非地方法院。"
+        ],
+        "source": "Gemini 视频分析"
+      },
+      "message_id": 8
+    },
+    "MD7WJMRiG5o": {
+      "id": "MD7WJMRiG5o",
+      "title": "The overall AI tech market has gone from a bubble to being modestly overpriced: Charlie Bobrinskoy",
+      "channel": "CNBC Television",
+      "channel_handle": "@CNBCtelevision",
+      "published": "2026-11-27T16:01:07Z",
+      "seconds": 347.0,
+      "cover": "https://i.ytimg.com/vi/MD7WJMRiG5o/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=MD7WJMRiG5o",
+      "summary": {
+        "main": "Ariel Investments副主席Charles Bobrinskoy在CNBC节目中表示，AI科技股估值已从泡沫转为温和偏高，其基金今年跑赢标普指数逾10%，他预测价值股跑赢成长股的趋势将延续。",
+        "points": [
+          "节目行情显示美股当日高开且道指连涨四日，但标普500与纳指当月仍趋向录得2025年3月以来最差月度表现。",
+          "Bobrinskoy称其基金今年跑赢标普逾10%且已连赢三年，并预测1926年以来价值股长期跑赢成长股的常态将继续回归。",
+          "他评估AI科技股泡沫度在1至10分中已由8分降至6分，整体温和偏高，Oracle估值具吸引力，优质价值股仅约10至11倍市盈率。",
+          "主持人援引《金融时报》提及2027年芯片盈利下修风险并指英伟达明年预期市盈率约9.4倍，受访者因难测其两三年后盈利及调查风险选择观望。",
+          "谈及大型科技股，他坦言曾错过低双位数市盈率的苹果，对Meta商业模式变化存疑，并认为亚马逊和微软已接近价值股。"
+        ],
+        "source": "Gemini 视频分析"
+      },
+      "message_id": 9
     }
   }
 }

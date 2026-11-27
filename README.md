@@ -1,18 +1,35 @@
-# YouTube 新闻视频日报
+# YouTube Finance Daily
 
-收集 NBC News、Yahoo Finance 和 CNBC 最近两天的公开视频。程序优先读取字幕，必要时由 Gemini 直接分析视频。生成的中文卡片保存在 `site/index.html`，发送记录保存在 `state.json`。
+Build a Simplified Chinese news digest from Investor's Business Daily, Yahoo Finance, and CNBC Television. Each card includes a summary, key points, and a link to the original video.
 
-## GitHub Actions
+## Run on Windows
 
-工作流每天香港时间 12:00 运行，也可在 **Actions → Daily news video cards → Run workflow** 手动触发。手动运行会推送待发送的卡片。
+1. Install Python 3.11 or later, then clone or download this repository and extract it to a folder.
+2. Create a file named `.env` beside `digest.py`. Replace the example values below with your own. Enable the YouTube Data API v3 for the YouTube key. For a private Telegram chat, open the bot and press **Start** first.
 
-在 **Settings → Secrets and variables → Actions** 设置仓库 Secrets `YOUTUBE_API_KEY`、`GEMINI_API_KEY`、`TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHAT_ID`，并将仓库变量 `GEMINI_MODEL` 设为 `gemini-4-hydrogen`。
+   ```dotenv
+   YOUTUBE_API_KEY=your-youtube-key
+   GEMINI_API_KEY=your-gemini-key
+   GEMINI_MODEL=gemini-4-hydrogen
+   TELEGRAM_BOT_TOKEN=your-bot-token
+   TELEGRAM_CHAT_ID=your-chat-id
+   ```
 
-## 本地预览
+3. Double-click **运行日报.cmd**. On the first run, the launcher creates a virtual environment and installs the dependencies.
+4. Choose **预览一条日报** to preview one pending video and open the local digest in your browser. Choose **发送一条到 Telegram** to send one card or **发送全部待处理视频** to send the backlog.
+5. Use the log button to read `last-run.log` if a run fails. If a send ends with an uncertain delivery status, check the target chat before retrying.
 
-用 Python 3.11 或更高版本安装依赖，在本地 `.env` 中配置 YouTube 和 Gemini 的环境变量，再预览一张卡片。预览模式不发送 Telegram 消息。
+From PowerShell in the project folder, the same launcher accepts `.\运行日报.cmd preview`, `.\运行日报.cmd send`, and `.\运行日报.cmd all`. Use `.\运行日报.cmd check` to check that the program loads.
 
-bash
-python -m pip install -r requirements.txt
-python digest.py --preview --days 2 --limit 1
+## Run with GitHub Actions
 
+1. Open **Settings → Secrets and variables → Actions**. Add repository secrets named `YOUTUBE_API_KEY`, `GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN`, and `TELEGRAM_CHAT_ID`.
+2. Optionally set the repository variable `GEMINI_MODEL`. The workflow defaults to `gemini-4-hydrogen`. Allow the workflow to write repository contents so it can save delivery history.
+3. Open **Actions → Daily news video cards → Run workflow** and select the default branch. This sends pending cards. The same workflow is scheduled for 04:00 UTC daily (noon in Hong Kong).
+4. Open the run to see discovery counts and delivery results. The workflow commits progress to `state.json` and the generated digest to `site/index.html`.
+
+## How a video becomes a card
+
+The script scans the last two days of uploads by default, skips live and upcoming streams, and selects videos longer than three minutes. Previously discovered videos can remain pending beyond the discovery window. Gemini summarizes available transcript text first and can analyze the video directly. If the primary model returns a server error, the script can retry using `gemini-3.1-flash-lite`.
+
+A successful Telegram response supplies the message ID stored in `state.json`. Previewing a card leaves it eligible for delivery. Local and hosted runs have separate working copies of the state file, so using both to send can produce duplicates. To adjust the channel list, set `YOUTUBE_CHANNELS` to comma-separated handles in your local `.env` and update the workflow environment for hosted runs.
