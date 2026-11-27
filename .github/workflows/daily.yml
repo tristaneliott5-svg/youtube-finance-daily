@@ -2,8 +2,11 @@ name: Daily news video cards
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 4 * * *"
+    inputs:
+      channels:
+        description: "Comma-separated YouTube @handles (blank uses repository variable YOUTUBE_CHANNELS)"
+        type: string
+        required: false
 
 permissions:
   contents: write
@@ -39,10 +42,10 @@ jobs:
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-4-hydrogen' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          YOUTUBE_CHANNELS: "@investorsbusinessdaily,@YahooFinance,@CNBCtelevision"
+          YOUTUBE_CHANNELS: ${{ inputs.channels || vars.YOUTUBE_CHANNELS }}
         run: |
           missing=0
-          for name in YOUTUBE_API_KEY GEMINI_API_KEY GEMINI_MODEL TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID; do
+          for name in YOUTUBE_CHANNELS YOUTUBE_API_KEY GEMINI_API_KEY GEMINI_MODEL TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID; do
             value="${!name}"
             if [[ -z "${value//[[:space:]]/}" || "$value" == 填写* ]]; then
               echo "::error::Missing or placeholder configuration: $name"

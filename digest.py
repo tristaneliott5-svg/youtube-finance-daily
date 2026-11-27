@@ -25,7 +25,6 @@ STATE_FILE = ROOT / "state.json"
 WEB_DIR = ROOT / "site"
 HK = ZoneInfo("Asia/Hong_Kong")
 
-DEFAULT_CHANNELS = "@investorsbusinessdaily,@YahooFinance,@CNBCtelevision"
 YOUTUBE_API = "https://www.googleapis.com/youtube/v3"
 
 PROMPT = """
@@ -396,19 +395,8 @@ def send_card(video):
 
 # ---------- 7. 主程序 ----------
 
-def is_tracked(video, tracked):
-    # 旧版缓存只保存了频道名称。
-    legacy_handles = {
-        "NBC News": "@NBCNews",
-        "Yahoo Finance": "@YahooFinance",
-        "CNBC Television": "@CNBCtelevision",
-    }
-    handle = video.get("channel_handle") or legacy_handles.get(video["channel"])
-    return handle is None or handle.casefold() in tracked
-
-
 def main():
-    parser = argparse.ArgumentParser(description="生成三个新闻频道的视频日报")
+    parser = argparse.ArgumentParser(description="生成所选新闻频道的视频日报")
     parser.add_argument("--preview", action="store_true", help="只生成网页")
     parser.add_argument("--limit", type=int, help="本次最多处理几条视频")
     parser.add_argument("--days", type=int, default=2, help="回看最近几天")
@@ -416,6 +404,11 @@ def main():
 
     if args.days < 1 or (args.limit is not None and args.limit < 1):
         parser.error("--days 和 --limit 必须大于零")
+
+    channels = [h.strip() for h in os.getenv("YOUTUBE_CHANNELS", "").split(",") if h.strip()]
+    if not channels or any(not h.startswith("@") or len(h) == 1 for h in channels):
+        parser.error("Set YOUTUBE_CHANNELS to comma-separated YouTube @handles.")
+    tracked = {h.casefold() for h in channels}
 
     setting("YOUTUBE_API_KEY")
     setting("GEMINI_MODEL")
@@ -427,21 +420,18 @@ def main():
     state = load_state()
     videos = state["videos"]
     cutoff = datetime.now(timezone.utc) - timedelta(days=args.days)
-    channels = os.getenv("YOUTUBE_CHANNELS") or DEFAULT_CHANNELS
-    tracked = {handle.strip().casefold() for handle in channels.split(",")}
     errors = []
 
     # 先保存发现的视频。即使当日额度用完，已发现的视频也可下次继续处理。
-    for handle in channels.split(","):
-        handle = handle.strip()
-        if not handle:
-            continue
+    for handle in channels:
         try:
             found = 0
             for video in recent_videos(handle, cutoff):
                 if video["id"] not in videos:
                     videos[video["id"]] = video
                     found += 1
+                else:
+                    videos[video["id"]]["channel_handle"] = handle
             print(f"{handle}：新发现 {found} 条符合时长要求的视频。")
         except Exception as exc:
             errors.append(f"{handle} 获取更新失败（{type(exc).__name__}）")
@@ -449,7 +439,7 @@ def main():
 
     pending = [
         video for video in videos.values()
-        if not video.get("message_id") and is_tracked(video, tracked)
+        if not video.get("message_id") and video.get("channel_handle", "").casefold() in tracked
     ]
     pending.sort(key=lambda video: video["published"], reverse=True)
     if args.limit:
